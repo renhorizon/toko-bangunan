@@ -6,6 +6,7 @@ use App\Http\Controllers\Store\CatalogController;
 use App\Http\Controllers\Store\CheckoutController;
 use App\Http\Controllers\Store\HomeController;
 use App\Http\Controllers\Store\LoginController;
+use App\Http\Controllers\Store\MidtransNotificationController;
 use App\Http\Controllers\Store\OrderController;
 use App\Http\Controllers\Store\OrderPaymentController;
 use App\Http\Controllers\Store\PageController;
@@ -32,6 +33,10 @@ Route::middleware(ExpireOverdueOrders::class)->group(function (): void {
         Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
     });
     Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+    Route::post('/midtrans/notifikasi', MidtransNotificationController::class)
+        ->middleware('throttle:120,1')
+        ->withoutMiddleware(ExpireOverdueOrders::class)
+        ->name('midtrans.notification');
 
     Route::middleware([EnsureUserIsLoggedIn::class, EnsureUserIsBuyer::class])->group(function (): void {
         Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
@@ -46,6 +51,8 @@ Route::middleware(ExpireOverdueOrders::class)->group(function (): void {
         Route::controller(OrderPaymentController::class)->prefix('/pesanan/{order:order_number}')->scopeBindings()->group(function (): void {
             Route::get('/bayar', 'create')->name('orders.payment.create')->can('manage', 'order');
             Route::post('/bayar', 'store')->name('orders.payment.store')->can('manage', 'order');
+            Route::post('/bayar/midtrans', 'gateway')->middleware('throttle:20,1')->name('orders.payment.gateway')->can('manage', 'order');
+            Route::get('/bayar/selesai', 'finish')->name('orders.payment.finish')->can('view', 'order');
             Route::get('/bukti/{payment}', 'showProof')->name('orders.payment.proof')->can('view', 'order');
         });
 

@@ -63,7 +63,7 @@ class OwnerOrderService
             ->firstOrFail();
 
         $detail = OwnerPresenter::orderDetail($order);
-        if ($detail['proof'] !== null) {
+        if ($detail['proof'] !== null && $detail['proof']['method'] === 'manual') {
             $detail['proof']['duplicate_of'] = $this->duplicateProofOrders($order);
             $detail['proof']['file_missing'] = ! Storage::disk('local')->exists((string) $order->payments->first()?->proof_path);
         }
@@ -291,6 +291,7 @@ class OwnerOrderService
     private function pendingPayment(Order $order): ?Payment
     {
         return $order->payments()
+            ->where('method', 'manual')
             ->where('status', PaymentStatus::Pending)
             ->latest('id')
             ->lockForUpdate()

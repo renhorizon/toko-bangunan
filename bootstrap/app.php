@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             );
         }
         $middleware->web(append: AddSecurityHeaders::class);
+        $middleware->validateCsrfTokens(except: ['midtrans/notifikasi']);
         $middleware->redirectUsersTo(
             fn (Request $request): string => $request->user()?->isOwner() ? route('owner.dashboard') : route('catalog.index'),
         );

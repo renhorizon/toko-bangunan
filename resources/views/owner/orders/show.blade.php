@@ -157,11 +157,13 @@
                 </x-card.sheet>
 
                 <x-card.sheet>
-                    <x-card.header title="Bukti transfer" />
+                    <x-card.header title="Pembayaran" />
                     <div class="px-4 pb-4 sm:px-5 sm:pb-5">
                         @if ($order['proof'])
                             <div x-show="order.proof" class="flex gap-4">
-                                @if ($order['proof']['file_missing'])
+                                @if (($order['proof']['method'] ?? 'manual') === 'gateway')
+                                    <div class="flex h-32 w-24 shrink-0 items-center justify-center rounded-xl bg-surface px-2 text-center text-xs font-medium text-ink-muted ring-1 ring-ink/[0.07]">Midtrans</div>
+                                @elseif ($order['proof']['file_missing'])
                                     <div class="flex h-32 w-24 shrink-0 items-center justify-center rounded-xl bg-surface px-2 text-center text-xs text-ink-muted ring-1 ring-ink/[0.07]">File bukti hilang</div>
                                 @else
                                     <button type="button" @click="openDialog('proof')" class="group relative h-32 w-24 shrink-0 overflow-hidden rounded-xl bg-surface ring-1 ring-ink/[0.07]" aria-label="Perbesar bukti transfer">
@@ -174,15 +176,26 @@
                                         <dd class="mt-0.5 font-medium tabular-nums text-ink">@rupiah($order['proof']['amount'])</dd>
                                     </div>
                                     <div>
-                                        <dt class="text-xs text-ink-muted">Pengirim</dt>
-                                        <dd class="mt-0.5 truncate text-ink">{{ $order['proof']['sender_name'] ?? '-' }}</dd>
+                                        <dt class="text-xs text-ink-muted">Cara bayar</dt>
+                                        <dd class="mt-0.5 truncate text-ink">{{ $order['proof']['method_label'] ?? 'Transfer manual' }}</dd>
                                     </div>
+                                    @if (($order['proof']['method'] ?? 'manual') === 'gateway')
+                                        <div>
+                                            <dt class="text-xs text-ink-muted">Status Midtrans</dt>
+                                            <dd class="mt-0.5 truncate text-ink">{{ $order['proof']['gateway_status'] ?? '-' }}</dd>
+                                        </div>
+                                    @else
+                                        <div>
+                                            <dt class="text-xs text-ink-muted">Pengirim</dt>
+                                            <dd class="mt-0.5 truncate text-ink">{{ $order['proof']['sender_name'] ?? '-' }}</dd>
+                                        </div>
+                                    @endif
                                     <div>
                                         <dt class="text-xs text-ink-muted">Status</dt>
                                         <dd class="mt-0.5 text-ink">{{ $order['proof']['status_label'] }}</dd>
                                     </div>
                                     <div>
-                                        <dt class="text-xs text-ink-muted">Diunggah</dt>
+                                        <dt class="text-xs text-ink-muted">{{ ($order['proof']['method'] ?? 'manual') === 'gateway' ? 'Transaksi dibuat' : 'Diunggah' }}</dt>
                                         <dd class="mt-0.5 tabular-nums text-ink" x-text="dateTime(order.proof?.uploaded_at)"></dd>
                                     </div>
                                 </dl>
@@ -221,7 +234,7 @@
             </div>
         </div>
 
-        @if ($order['proof'] && ! $order['proof']['file_missing'])
+        @if ($order['proof'] && ($order['proof']['method'] ?? 'manual') === 'manual' && ! $order['proof']['file_missing'])
             <x-dialog.named name="proof" title="Bukti transfer" :description="$order['number']" :meta="\App\Support\Rupiah::format($order['proof']['amount'])">
                 <img src="{{ route('owner.orders.proof', $order['number']) }}" alt="Bukti transfer {{ $order['number'] }}" class="mx-auto w-full max-w-xs rounded-2xl border border-ink/[0.07]">
             </x-dialog.named>

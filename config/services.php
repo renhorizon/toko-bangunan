@@ -35,6 +35,12 @@ return [
         ],
     ],
 
+    'midtrans' => [
+        'server_key' => env('MIDTRANS_SERVER_KEY'),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+        'is_production' => env('MIDTRANS_IS_PRODUCTION', false),
+    ],
+
     'geocoding' => [
         'photon_url' => env('PHOTON_URL', 'https://photon.komoot.io/api/'),
         'nominatim_url' => env('NOMINATIM_URL', 'https://nominatim.openstreetmap.org'),

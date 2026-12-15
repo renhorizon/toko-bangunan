@@ -69,7 +69,7 @@ enum OrderStatus: string
     private function nextStatuses(string $fulfillmentMethod): array
     {
         return match ($this) {
-            self::AwaitingPayment => [self::AwaitingConfirmation, self::Cancelled],
+            self::AwaitingPayment => [self::AwaitingConfirmation, self::Processing, self::Cancelled],
             self::AwaitingConfirmation => [self::Processing, self::AwaitingPayment, self::Cancelled],
             self::Processing => [$fulfillmentMethod === 'pickup' ? self::ReadyForPickup : self::Shipped, self::Cancelled],
             self::Shipped => [self::Completed],

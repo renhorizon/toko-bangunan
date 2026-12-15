@@ -56,6 +56,10 @@ class PaymentService
             return $payment->proof_hash;
         }
 
+        if (blank($payment->proof_path)) {
+            return null;
+        }
+
         $path = $this->proofFilePath($payment->proof_path);
         if ($path === null) {
             return null;
@@ -77,7 +81,21 @@ class PaymentService
             return ['error' => 'Bukti transfer tidak bisa dikirim untuk pesanan ini lagi.'];
         }
 
+        $order->payments()
+            ->where('method', 'gateway')
+            ->where('status', PaymentStatus::Pending)
+            ->lockForUpdate()
+            ->get()
+            ->each(fn (Payment $payment) => $payment->update([
+                'status' => PaymentStatus::Rejected,
+                'owner_note' => 'Diganti transfer manual oleh pembeli.',
+                'verified_by' => null,
+                'verified_at' => now(),
+            ]));
+
         $order->payments()->create([
+            'method' => 'manual',
+            'amount' => $order->total,
             'proof_path' => $proofPath,
             'proof_hash' => $proofHash,
             'sender_name' => $senderName,

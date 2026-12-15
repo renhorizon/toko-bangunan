@@ -3,7 +3,8 @@
 @php
     $windowMs = max(1, (int) $order->created_at->diffInMilliseconds($order->payment_due_at));
     $latestPayment = $order->payments->first();
-    $rejectedNote = $latestPayment?->status === PaymentStatus::Rejected ? $latestPayment->owner_note : null;
+    $rejectedNote = $latestPayment?->isManual() && $latestPayment->status === PaymentStatus::Rejected ? $latestPayment->owner_note : null;
+    $pendingGateway = $latestPayment?->isGateway() && $latestPayment->status === PaymentStatus::Pending ? $latestPayment : null;
 @endphp
 
 <x-layouts.store :title="'Pembayaran '.$order->order_number">
@@ -26,6 +27,26 @@
                 <p class="mt-1">Alasan: {{ $rejectedNote }}</p>
             </x-feedback.notice>
         @endif
+
+        <x-card.panel class="mb-6">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 class="heading-card">Bayar otomatis</h2>
+                    <p class="mt-1 text-sm text-ink-muted">Bayar lewat Midtrans dengan QRIS, e-wallet, virtual account, atau kartu. Status pesanan berubah otomatis setelah pembayaran terkonfirmasi.</p>
+                    @if ($pendingGateway)
+                        <p class="mt-2 text-sm font-medium text-ink">Transaksi Midtrans Anda masih menunggu pembayaran.</p>
+                    @endif
+                </div>
+                @if ($gatewayConfigured)
+                    <form action="{{ route('orders.payment.gateway', $order->order_number) }}" method="POST" data-prevent-double>
+                        @csrf
+                        <x-button type="submit" size="lg" data-loading-text="Membuka Midtrans..." class="w-full sm:w-auto">{{ $pendingGateway ? 'Lanjutkan pembayaran' : 'Bayar dengan Midtrans' }}</x-button>
+                    </form>
+                @else
+                    <p class="shrink-0 rounded-2xl bg-surface px-4 py-3 text-sm font-medium text-ink-muted">Pembayaran otomatis belum aktif. Silakan transfer manual di bawah.</p>
+                @endif
+            </div>
+        </x-card.panel>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
             <x-card.panel class="lg:col-span-5">
