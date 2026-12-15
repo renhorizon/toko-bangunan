@@ -14,7 +14,18 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*', headers: Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT);
+        $trustedProxies = env('TRUSTED_PROXIES');
+
+        if (blank($trustedProxies) && env('APP_ENV') === 'production') {
+            $trustedProxies = '*';
+        }
+
+        if (filled($trustedProxies)) {
+            $middleware->trustProxies(
+                at: $trustedProxies === '*' ? '*' : array_map('trim', explode(',', $trustedProxies)),
+                headers: Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT,
+            );
+        }
         $middleware->web(append: AddSecurityHeaders::class);
         $middleware->redirectUsersTo(
             fn (Request $request): string => $request->user()?->isOwner() ? route('owner.dashboard') : route('catalog.index'),

@@ -168,7 +168,7 @@ class OwnerAreaTest extends TestCase
 
         $this->get('/owner/pesanan/'.$order->order_number.'/bukti')->assertRedirect('/login');
 
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user']);
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123']);
         $this->get('/owner/pesanan/'.$order->order_number.'/bukti')->assertNotFound();
 
         $this->post('/logout');
@@ -799,13 +799,13 @@ class OwnerAreaTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors('current_password');
 
         $this->putJson('/owner/pengaturan/password', [
-            'current_password' => 'admin',
+            'current_password' => 'admin-test-123',
             'password' => 'lemah',
             'password_confirmation' => 'lemah',
         ])->assertUnprocessable()->assertJsonValidationErrors('password');
 
         $this->putJson('/owner/pengaturan/password', [
-            'current_password' => 'admin',
+            'current_password' => 'admin-test-123',
             'password' => 'BaruKuat!123',
             'password_confirmation' => 'BaruKuat!123',
         ])->assertOk();
@@ -883,12 +883,12 @@ class OwnerAreaTest extends TestCase
 
     private function loginOwner(): void
     {
-        $this->post('/login', ['email' => 'admin@mail.com', 'password' => 'admin'])->assertRedirect('/owner');
+        $this->post('/login', ['email' => 'admin@mail.com', 'password' => 'admin-test-123'])->assertRedirect('/owner');
     }
 
     private function loginBuyer(): void
     {
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user'])->assertRedirect('/produk');
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123'])->assertRedirect('/produk');
     }
 
     private function owner(): User

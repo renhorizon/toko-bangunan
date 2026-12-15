@@ -22,7 +22,7 @@ class ProfileTest extends TestCase
 
     private function loginBuyer(): User
     {
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user']);
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123']);
 
         return $this->buyer();
     }
@@ -242,7 +242,7 @@ class ProfileTest extends TestCase
         $user = $this->loginBuyer();
 
         $this->put('/akun/profil/kata-sandi', [
-            'current_password' => 'user',
+            'current_password' => 'user-test-123',
             'password' => 'Baru#Sandi1',
             'password_confirmation' => 'Baru#Sandi1',
         ])->assertRedirect('/akun/profil')->assertSessionHas('success', 'Kata sandi diganti.');
@@ -261,17 +261,17 @@ class ProfileTest extends TestCase
         ])->assertSessionHasErrors(['current_password' => 'Kata sandi sekarang belum cocok.']);
 
         $this->from('/akun/profil')->put('/akun/profil/kata-sandi', [
-            'current_password' => 'user',
+            'current_password' => 'user-test-123',
             'password' => 'lemah',
             'password_confirmation' => 'beda',
         ])->assertSessionHasErrors(['password']);
 
-        $this->assertTrue(Hash::check('user', $user->refresh()->password));
+        $this->assertTrue(Hash::check('user-test-123', $user->refresh()->password));
     }
 
     public function test_owner_is_sent_to_dashboard_from_buyer_pages(): void
     {
-        $this->post('/login', ['email' => 'admin@mail.com', 'password' => 'admin']);
+        $this->post('/login', ['email' => 'admin@mail.com', 'password' => 'admin-test-123']);
 
         foreach (['/keranjang', '/checkout', '/akun/pesanan', '/akun/profil'] as $url) {
             $this->get($url)->assertRedirect('/owner');

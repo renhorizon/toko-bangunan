@@ -258,13 +258,13 @@ class OwnerSecurityTest extends TestCase
         $this->loginOwner();
 
         $this->putJson('/owner/pengaturan/password', [
-            'current_password' => 'admin',
+            'current_password' => 'admin-test-123',
             'password' => 'KataSandiBaru#2026',
             'password_confirmation' => 'KataSandiBaru#2026',
         ])->assertSuccessful();
 
         $this->post('/logout');
-        $this->post('/login', ['email' => 'admin@mail.com', 'password' => 'admin'])->assertSessionHasErrors();
+        $this->post('/login', ['email' => 'admin@mail.com', 'password' => 'admin-test-123'])->assertSessionHasErrors();
         $this->assertGuest();
         $this->post('/login', ['email' => 'admin@mail.com', 'password' => 'KataSandiBaru#2026'])->assertRedirect('/owner');
     }
@@ -338,7 +338,7 @@ class OwnerSecurityTest extends TestCase
         $this->patchJson('/owner/pembeli/'.$this->buyer()->id.'/status', ['is_active' => false])->assertSuccessful();
         $this->post('/logout');
 
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user'])->assertSessionHasErrors();
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123'])->assertSessionHasErrors();
         $this->assertGuest();
     }
 
@@ -435,12 +435,12 @@ class OwnerSecurityTest extends TestCase
 
     private function loginOwner(): void
     {
-        $this->post('/login', ['email' => 'admin@mail.com', 'password' => 'admin'])->assertRedirect('/owner');
+        $this->post('/login', ['email' => 'admin@mail.com', 'password' => 'admin-test-123'])->assertRedirect('/owner');
     }
 
     private function loginBuyer(): void
     {
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user'])->assertRedirect('/produk');
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123'])->assertRedirect('/produk');
     }
 
     private function owner(): User

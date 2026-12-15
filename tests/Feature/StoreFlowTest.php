@@ -174,7 +174,7 @@ class StoreFlowTest extends TestCase
         $gresik = $this->variantOf('Semen', 'Gresik');
         $merdeka = $this->variantOf('Semen', 'Merdeka');
         $pickupDate = array_key_first(app(FulfillmentService::class)->pickupDates());
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user']);
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123']);
         $this->post('/keranjang', ['variant_id' => $gresik->id, 'quantity' => 2]);
         $stockBefore = ProductVariant::withStock()->find($merdeka->id)->availableStock();
 
@@ -212,7 +212,7 @@ class StoreFlowTest extends TestCase
     public function test_cart_checkout_delivers_by_distance_saves_address_and_clears_cart(): void
     {
         $gresik = $this->variantOf('Semen', 'Gresik');
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user']);
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123']);
         $this->post('/keranjang', ['variant_id' => $gresik->id, 'quantity' => 2]);
 
         $this->get('/checkout')->assertOk()->assertSee('Jl. Cendana Blok B No. 7')->assertSee('km, gratis ongkir');
@@ -244,7 +244,7 @@ class StoreFlowTest extends TestCase
 
     public function test_checkout_rejects_far_address_and_closed_pickup_day(): void
     {
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user']);
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123']);
         $this->post('/keranjang', ['variant_id' => $this->variantOf('Semen', 'Gresik')->id, 'quantity' => 1]);
 
         $this->fakePhoton(-6.2, 106.83512);
@@ -275,7 +275,7 @@ class StoreFlowTest extends TestCase
 
     public function test_checkout_rejects_forged_coordinates_near_store(): void
     {
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user']);
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123']);
         $this->post('/keranjang', ['variant_id' => $this->variantOf('Semen', 'Gresik')->id, 'quantity' => 1]);
 
         $this->fakePhotonEmpty();
@@ -304,7 +304,7 @@ class StoreFlowTest extends TestCase
 
     public function test_checkout_accepts_address_verified_by_reverse_geocoding(): void
     {
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user']);
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123']);
         $this->post('/keranjang', ['variant_id' => $this->variantOf('Semen', 'Gresik')->id, 'quantity' => 1]);
 
         $this->fakePhotonEmpty();
@@ -335,7 +335,7 @@ class StoreFlowTest extends TestCase
 
     public function test_checkout_rejects_delivery_when_address_cannot_be_verified(): void
     {
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user']);
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123']);
         $this->post('/keranjang', ['variant_id' => $this->variantOf('Semen', 'Gresik')->id, 'quantity' => 1]);
 
         Http::fake([
@@ -360,7 +360,7 @@ class StoreFlowTest extends TestCase
 
     public function test_checkout_rejects_saved_address_with_forged_coordinates(): void
     {
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user']);
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123']);
         $this->post('/keranjang', ['variant_id' => $this->variantOf('Semen', 'Gresik')->id, 'quantity' => 1]);
 
         Address::where('label', 'Rumah')->update([
@@ -388,7 +388,7 @@ class StoreFlowTest extends TestCase
 
     public function test_checkout_uses_client_pin_when_geocode_returns_coarse_point(): void
     {
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user']);
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123']);
         $this->post('/keranjang', ['variant_id' => $this->variantOf('Semen', 'Gresik')->id, 'quantity' => 1]);
 
         $this->fakePhoton(-6.35, 106.83512);
@@ -414,7 +414,7 @@ class StoreFlowTest extends TestCase
 
     public function test_checkout_accepts_address_when_geocode_falls_back_to_far_city_point(): void
     {
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user']);
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123']);
         $this->post('/keranjang', ['variant_id' => $this->variantOf('Semen', 'Gresik')->id, 'quantity' => 1]);
 
         $this->fakePhoton(-6.30, 106.80);
@@ -445,7 +445,7 @@ class StoreFlowTest extends TestCase
 
     public function test_checkout_rejects_reverse_match_on_single_common_word(): void
     {
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user']);
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123']);
         $this->post('/keranjang', ['variant_id' => $this->variantOf('Semen', 'Gresik')->id, 'quantity' => 1]);
 
         $this->fakePhotonEmpty();
@@ -510,7 +510,7 @@ class StoreFlowTest extends TestCase
 
         $login = $this->post('/login', [
             'email' => 'user@mail.com',
-            'password' => 'user',
+            'password' => 'user-test-123',
         ]);
 
         $login->assertRedirect('/produk/semen');
@@ -519,7 +519,7 @@ class StoreFlowTest extends TestCase
     public function test_removed_cart_item_can_be_restored(): void
     {
         $gresik = $this->variantOf('Semen', 'Gresik');
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user']);
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123']);
         $this->post('/keranjang', ['variant_id' => $gresik->id, 'quantity' => 3]);
         $item = CartItem::sole();
 
@@ -536,7 +536,7 @@ class StoreFlowTest extends TestCase
     {
         $gresik = $this->variantOf('Semen', 'Gresik');
         $merdeka = $this->variantOf('Semen', 'Merdeka');
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user']);
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123']);
 
         $this->post('/keranjang', ['variant_id' => $gresik->id, 'quantity' => 101])->assertSessionHas('error');
         $this->post('/keranjang', ['variant_id' => $gresik->id, 'quantity' => 2]);
@@ -722,7 +722,7 @@ class StoreFlowTest extends TestCase
         $this->assertSame([], Storage::disk('local')->allFiles('payment_proofs'));
 
         $this->post('/logout')->assertRedirect('/');
-        $this->post('/login', ['email' => 'admin@mail.com', 'password' => 'admin'])->assertRedirect('/owner');
+        $this->post('/login', ['email' => 'admin@mail.com', 'password' => 'admin-test-123'])->assertRedirect('/owner');
         $this->get('/owner')->assertOk()->assertSee('Pak Hendra');
         $this->get('/login')->assertRedirect('/owner');
         $this->get($orderUrl)->assertRedirect('/owner');
@@ -758,7 +758,7 @@ class StoreFlowTest extends TestCase
             ->post('/keranjang', ['variant_id' => 1, 'quantity' => 1])
             ->assertRedirect('/login');
 
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user'])->assertRedirect('/produk');
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123'])->assertRedirect('/produk');
     }
 
     public function test_expired_form_token_returns_to_previous_page_and_stays_on_site(): void
@@ -767,7 +767,7 @@ class StoreFlowTest extends TestCase
         $this->get('/produk/semen');
 
         $this->withHeader('Referer', 'https://jahat.example/tiru-toko')
-            ->post('/login', ['_token' => 'salah', 'email' => 'user@mail.com', 'password' => 'user'])
+            ->post('/login', ['_token' => 'salah', 'email' => 'user@mail.com', 'password' => 'user-test-123'])
             ->assertRedirect('/produk/semen')
             ->assertSessionHas('error', 'Sesi berakhir. Coba lagi.');
         $this->assertGuest();
@@ -785,7 +785,7 @@ class StoreFlowTest extends TestCase
         }
 
         $this->withHeader('X-Forwarded-For', '10.0.0.99')
-            ->post('/login', ['email' => 'user@mail.com', 'password' => 'user'])
+            ->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123'])
             ->assertSessionHasErrors('email');
         $this->assertGuest();
     }
@@ -842,7 +842,7 @@ class StoreFlowTest extends TestCase
 
         User::where('email', 'user@mail.com')->update(['is_active' => false]);
 
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user'])
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123'])
             ->assertSessionHasErrors('email');
         $this->assertGuest();
     }
@@ -853,7 +853,7 @@ class StoreFlowTest extends TestCase
             $this->post('/login', ['email' => 'user@mail.com', 'password' => 'salah']);
         }
 
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user'])->assertSessionHasErrors('email');
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123'])->assertSessionHasErrors('email');
         $this->assertStringStartsWith('Terlalu banyak percobaan masuk.', session('errors')->first('email'));
         $this->assertGuest();
 
@@ -897,7 +897,7 @@ class StoreFlowTest extends TestCase
 
     private function loginAsBuyer(): void
     {
-        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user'])->assertRedirect();
+        $this->post('/login', ['email' => 'user@mail.com', 'password' => 'user-test-123'])->assertRedirect();
     }
 
     private function placeOrder(array $lines, string $idempotencyKey = 'order-1'): Order

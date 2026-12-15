@@ -10,8 +10,8 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        $ownerPassword = $this->passwordFor('SEED_OWNER_PASSWORD');
-        $buyerPassword = $this->passwordFor('SEED_BUYER_PASSWORD');
+        $ownerPassword = $this->passwordFor('SEED_OWNER_PASSWORD', 12);
+        $buyerPassword = $this->passwordFor('SEED_BUYER_PASSWORD', 8);
 
         User::forceCreate([
             'name' => 'Pak Hendra',
@@ -42,12 +42,16 @@ class UserSeeder extends Seeder
         ]);
     }
 
-    private function passwordFor(string $key): string
+    private function passwordFor(string $key, int $minLength): string
     {
         $password = env($key);
 
         if (blank($password)) {
             throw new RuntimeException("Isi {$key} di .env dulu, lalu jalankan php artisan migrate:fresh --seed.");
+        }
+
+        if (mb_strlen($password) < $minLength) {
+            throw new RuntimeException("{$key} di .env minimal {$minLength} karakter. Ganti dengan kata sandi yang lebih panjang, lalu jalankan php artisan migrate:fresh --seed.");
         }
 
         return $password;
